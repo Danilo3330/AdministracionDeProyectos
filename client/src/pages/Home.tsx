@@ -95,10 +95,30 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-neutral mb-2">
-            Bienvenido, {user?.firstName || "Estudiante"}
-          </h1>
-          <p className="text-gray-600">Explora y accede a todos los recursos educativos disponibles</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-neutral mb-2">
+                Bienvenido, {user?.firstName || "Estudiante"}
+              </h1>
+              <p className="text-gray-600">Explora y accede a todos los recursos educativos disponibles</p>
+            </div>
+            {user?.role === 'student' && (
+              <Button
+                onClick={() => {
+                  fetch('/api/auth/user/role', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'teacher' })
+                  }).then(() => {
+                    window.location.reload();
+                  });
+                }}
+                className="bg-secondary text-white hover:bg-green-700"
+              >
+                Cambiar a Docente
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Quick Stats */}
@@ -171,12 +191,12 @@ export default function Home() {
           <CardContent className="p-6">
             <h2 className="text-xl font-semibold text-neutral mb-4">Filtros y Búsqueda</h2>
             <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Select value={filters.category} onValueChange={(value) => setFilters(prev => ({ ...prev, category: value, page: 1 }))}>
+              <Select value={filters.category} onValueChange={(value) => setFilters(prev => ({ ...prev, category: value === 'all' ? '' : value, page: 1 }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Todas las categorías" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todas las categorías</SelectItem>
+                  <SelectItem value="all">Todas las categorías</SelectItem>
                   <SelectItem value="mathematics">Matemáticas</SelectItem>
                   <SelectItem value="history">Historia</SelectItem>
                   <SelectItem value="programming">Programación</SelectItem>
@@ -185,12 +205,12 @@ export default function Home() {
                 </SelectContent>
               </Select>
 
-              <Select value={filters.type} onValueChange={(value) => setFilters(prev => ({ ...prev, type: value, page: 1 }))}>
+              <Select value={filters.type} onValueChange={(value) => setFilters(prev => ({ ...prev, type: value === 'all' ? '' : value, page: 1 }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Todos los tipos" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos los tipos</SelectItem>
+                  <SelectItem value="all">Todos los tipos</SelectItem>
                   <SelectItem value="pdf">PDF</SelectItem>
                   <SelectItem value="video">Video</SelectItem>
                   <SelectItem value="presentation">Presentación</SelectItem>

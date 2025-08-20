@@ -144,8 +144,12 @@ export default function TeacherDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-neutral mb-2">Panel de Administración</h1>
-          <p className="text-gray-600">Gestiona y administra todos los recursos educativos</p>
+          <h1 className="text-3xl font-bold text-neutral mb-2">
+            {user?.role === 'admin' ? 'Panel de Administración' : 'Dashboard Docente'}
+          </h1>
+          <p className="text-gray-600">
+            {user?.role === 'admin' ? 'Gestiona y administra todos los recursos educativos' : 'Gestiona tus recursos educativos'}
+          </p>
         </div>
 
         {/* Admin Stats */}

@@ -53,12 +53,26 @@ export default function Home() {
     enabled: isAuthenticated,
   });
 
-  const { data: userStats } = useQuery({
+  const { data: userStats } = useQuery<{
+    totalResources: number;
+    totalViews: number;
+    totalDownloads: number;
+    totalAccessed: number;
+  }>({
     queryKey: ["/api/user/stats"],
     enabled: isAuthenticated,
   });
 
-  const { data: userHistory } = useQuery({
+  const { data: userHistory } = useQuery<Array<{
+    id: string;
+    accessType: string;
+    accessedAt: string;
+    resource: {
+      id: string;
+      title: string;
+      type: string;
+    };
+  }>>({
     queryKey: ["/api/user/history"],
     enabled: isAuthenticated,
   });

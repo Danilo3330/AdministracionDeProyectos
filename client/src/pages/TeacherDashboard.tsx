@@ -50,7 +50,12 @@ export default function TeacherDashboard() {
     enabled: isAuthenticated && user?.role === 'teacher',
   });
 
-  const { data: userStats } = useQuery({
+  const { data: userStats } = useQuery<{
+    totalResources: number;
+    totalViews: number;
+    totalDownloads: number;
+    totalAccessed: number;
+  }>({
     queryKey: ["/api/user/stats"],
     enabled: isAuthenticated && user?.role === 'teacher',
   });

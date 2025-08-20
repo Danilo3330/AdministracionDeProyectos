@@ -10,7 +10,7 @@ import {
   type InsertResourceAccess,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, like, count } from "drizzle-orm";
+import { eq, desc, and, or, like, count, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -88,9 +88,6 @@ export class DatabaseStorage implements IStorage {
   }): Promise<{ resources: Resource[]; total: number }> {
     const { category, type, authorId, search, limit = 10, offset = 0 } = filters || {};
     
-    let query = db.select().from(resources);
-    let countQuery = db.select({ count: count() }).from(resources);
-    
     const conditions = [];
     
     if (category) {
@@ -114,14 +111,18 @@ export class DatabaseStorage implements IStorage {
       );
     }
     
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-      countQuery = countQuery.where(and(...conditions));
-    }
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
     
     const [resourceResults, countResults] = await Promise.all([
-      query.orderBy(desc(resources.createdAt)).limit(limit).offset(offset),
-      countQuery
+      db.select()
+        .from(resources)
+        .where(whereClause)
+        .orderBy(desc(resources.createdAt))
+        .limit(limit)
+        .offset(offset),
+      db.select({ count: count() })
+        .from(resources)
+        .where(whereClause)
     ]);
     
     return {
@@ -146,7 +147,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteResource(id: string): Promise<boolean> {
     const result = await db.delete(resources).where(eq(resources.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async incrementResourceView(id: string): Promise<void> {

@@ -139,16 +139,19 @@ export default function TeacherDashboard() {
     return labels[category as keyof typeof labels] || category;
   };
 
+  const isAdmin = user?.role === 'admin';
+  const isTeacher = user?.role === 'teacher';
+  
   return (
-    <Layout isTeacher={user?.role === 'teacher'} isAdmin={user?.role === 'admin'}>
+    <Layout isTeacher={isTeacher} isAdmin={isAdmin}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-neutral mb-2">
-            {user?.role === 'admin' ? 'Panel de Administración' : 'Dashboard Docente'}
+            {isAdmin ? 'Panel de Administración' : 'Dashboard Docente'}
           </h1>
           <p className="text-gray-600">
-            {user?.role === 'admin' ? 'Gestiona y administra todos los recursos educativos' : 'Gestiona tus recursos educativos'}
+            {isAdmin ? 'Gestiona y administra todos los recursos educativos' : 'Gestiona tus recursos educativos'}
           </p>
         </div>
 

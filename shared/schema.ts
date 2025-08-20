@@ -108,6 +108,9 @@ export const insertResourceAccessSchema = createInsertSchema(resourceAccess).omi
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Role types for better type safety
+export type UserRole = 'student' | 'teacher' | 'admin';
 export type Resource = typeof resources.$inferSelect;
 export type InsertResource = z.infer<typeof insertResourceSchema>;
 export type ResourceAccess = typeof resourceAccess.$inferSelect;

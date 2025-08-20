@@ -102,20 +102,31 @@ export default function Home() {
               </h1>
               <p className="text-gray-600">Explora y accede a todos los recursos educativos disponibles</p>
             </div>
-            {user?.role === 'student' && (
+            {!user?.role && (
               <Button
                 onClick={() => {
-                  fetch('/api/auth/user/role', {
+                  fetch('/api/auth/user/make-admin', {
                     method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ role: 'teacher' })
-                  }).then(() => {
-                    window.location.reload();
+                    headers: { 'Content-Type': 'application/json' }
+                  }).then((response) => {
+                    if (response.ok) {
+                      window.location.reload();
+                      toast({
+                        title: "Éxito",
+                        description: "Te has convertido en el administrador principal",
+                      });
+                    } else {
+                      toast({
+                        title: "Error", 
+                        description: "Ya existe un administrador",
+                        variant: "destructive"
+                      });
+                    }
                   });
                 }}
-                className="bg-secondary text-white hover:bg-green-700"
+                className="bg-red-600 text-white hover:bg-red-700"
               >
-                Cambiar a Docente
+                Convertirme en Administrador
               </Button>
             )}
           </div>

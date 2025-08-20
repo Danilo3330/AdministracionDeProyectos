@@ -47,7 +47,7 @@ export default function TeacherDashboard() {
       if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
       return response.json();
     },
-    enabled: isAuthenticated && user?.role === 'teacher',
+    enabled: isAuthenticated && (user?.role === 'teacher' || user?.role === 'admin'),
   });
 
   const { data: userStats } = useQuery<{
@@ -57,7 +57,7 @@ export default function TeacherDashboard() {
     totalAccessed: number;
   }>({
     queryKey: ["/api/user/stats"],
-    enabled: isAuthenticated && user?.role === 'teacher',
+    enabled: isAuthenticated && (user?.role === 'teacher' || user?.role === 'admin'),
   });
 
   const deleteResourceMutation = useMutation({
@@ -140,7 +140,7 @@ export default function TeacherDashboard() {
   };
 
   return (
-    <Layout isTeacher>
+    <Layout isTeacher={user?.role === 'teacher'} isAdmin={user?.role === 'admin'}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">

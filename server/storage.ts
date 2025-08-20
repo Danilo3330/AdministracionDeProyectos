@@ -17,6 +17,8 @@ export interface IStorage {
   // User operations (IMPORTANT: mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  getAdminUsers(): Promise<User[]>;
   
   // Resource operations
   createResource(resource: InsertResource): Promise<Resource>;
@@ -182,6 +184,14 @@ export class DatabaseStorage implements IStorage {
       ...item.resource_access,
       resource: item.resources
     }));
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(users.createdAt);
+  }
+
+  async getAdminUsers(): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.role, 'admin'));
   }
 
   // Statistics

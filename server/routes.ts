@@ -54,29 +54,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update user role
-  app.patch('/api/auth/user/role', isAuthenticated, async (req: any, res) => {
+  // Set user as admin (only for initial setup)
+  app.patch('/api/auth/user/make-admin', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      
+      // Check if there are any existing admins
+      const existingAdmins = await storage.getAdminUsers();
+      
+      if (existingAdmins.length === 0) {
+        // No admins exist, make this user the first admin
+        const user = await storage.upsertUser({
+          id: userId,
+          email: req.user.claims.email,
+          firstName: req.user.claims.first_name,
+          lastName: req.user.claims.last_name,
+          profileImageUrl: req.user.claims.profile_image_url,
+          role: 'admin',
+        });
+        res.json(user);
+      } else {
+        res.status(403).json({ message: "Admin already exists" });
+      }
+    } catch (error) {
+      console.error("Error setting admin:", error);
+      res.status(500).json({ message: "Failed to set admin" });
+    }
+  });
+
+  // Update user role (only admins can do this)
+  app.patch('/api/auth/user/:targetUserId/role', isAuthenticated, async (req: any, res) => {
+    try {
+      const adminUserId = req.user.claims.sub;
+      const { targetUserId } = req.params;
       const { role } = req.body;
+      
+      // Check if the requester is an admin
+      const adminUser = await storage.getUser(adminUserId);
+      if (adminUser?.role !== 'admin') {
+        return res.status(403).json({ message: "Only admins can change user roles" });
+      }
       
       if (!role || !['student', 'teacher'].includes(role)) {
         return res.status(400).json({ message: "Invalid role" });
       }
 
-      const user = await storage.upsertUser({
-        id: userId,
-        email: req.user.claims.email,
-        firstName: req.user.claims.first_name,
-        lastName: req.user.claims.last_name,
-        profileImageUrl: req.user.claims.profile_image_url,
+      // Get target user and update their role
+      const targetUser = await storage.getUser(targetUserId);
+      if (!targetUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updatedUser = await storage.upsertUser({
+        ...targetUser,
         role,
       });
 
-      res.json(user);
+      res.json(updatedUser);
     } catch (error) {
       console.error("Error updating user role:", error);
       res.status(500).json({ message: "Failed to update user role" });
+    }
+  });
+
+  // Get all users (only for admins)
+  app.get('/api/users', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Only admins can view users" });
+      }
+      
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
     }
   });
 

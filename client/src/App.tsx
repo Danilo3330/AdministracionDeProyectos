@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import TeacherDashboard from "@/pages/TeacherDashboard";
+import AdminPanel from "@/pages/AdminPanel";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,7 +27,13 @@ function Router() {
         <Route path="/" component={Landing} />
       ) : (
         <>
-          {user?.role === 'teacher' ? (
+          {user?.role === 'admin' ? (
+            <>
+              <Route path="/" component={AdminPanel} />
+              <Route path="/admin" component={AdminPanel} />
+              <Route path="/dashboard" component={TeacherDashboard} />
+            </>
+          ) : user?.role === 'teacher' ? (
             <>
               <Route path="/" component={TeacherDashboard} />
               <Route path="/dashboard" component={TeacherDashboard} />

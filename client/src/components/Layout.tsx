@@ -2,14 +2,16 @@ import { ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BookOpen, Presentation, Search, Bell, LogOut } from "lucide-react";
+import { BookOpen, Presentation, Search, Bell, LogOut, Shield } from "lucide-react";
+import { Link } from "wouter";
 
 interface LayoutProps {
   children: ReactNode;
   isTeacher?: boolean;
+  isAdmin?: boolean;
 }
 
-export default function Layout({ children, isTeacher = false }: LayoutProps) {
+export default function Layout({ children, isTeacher = false, isAdmin = false }: LayoutProps) {
   const { user } = useAuth();
 
   return (
@@ -19,7 +21,7 @@ export default function Layout({ children, isTeacher = false }: LayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className={`w-8 h-8 ${isTeacher ? 'bg-secondary' : 'bg-primary'} rounded-full flex items-center justify-center`}>
+              <div className={`w-8 h-8 ${isAdmin ? 'bg-red-600' : isTeacher ? 'bg-secondary' : 'bg-primary'} rounded-full flex items-center justify-center`}>
                 {isTeacher ? (
                   <Presentation className="text-white text-sm" size={16} />
                 ) : (
@@ -27,10 +29,35 @@ export default function Layout({ children, isTeacher = false }: LayoutProps) {
                 )}
               </div>
               <span className="ml-3 text-xl font-semibold text-neutral">
-                {isTeacher ? "Panel Docente" : "Biblioteca Digital"}
+                {isAdmin ? "Panel Administración" : isTeacher ? "Panel Docente" : "Biblioteca Digital"}
               </span>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-6">
+              <nav className="hidden md:flex space-x-6">
+                <Link
+                  href="/"
+                  className="text-gray-600 hover:text-neutral transition-colors text-sm"
+                >
+                  Inicio
+                </Link>
+                {(isTeacher || isAdmin) && (
+                  <Link
+                    href="/dashboard"
+                    className="text-gray-600 hover:text-neutral transition-colors text-sm"
+                  >
+                    Dashboard
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="text-red-600 hover:text-red-700 transition-colors font-semibold text-sm flex items-center space-x-1"
+                  >
+                    <Shield size={14} />
+                    <span>Admin</span>
+                  </Link>
+                )}
+              </nav>
               <div className="relative">
                 <Input
                   type="text"
